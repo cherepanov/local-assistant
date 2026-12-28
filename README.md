@@ -1,0 +1,39 @@
+# local-assistant
+
+Local Open WebUI assistant: llama.cpp on an Intel Arc GPU, TinyASR speech-to-text, and Supertonic 3 text-to-speech.
+
+| Path | Role |
+|------|------|
+| `setup.sh` | silently checks out the Arc launcher, starts the model, and brings up Compose |
+| `compose.yaml` | Open WebUI, TinyASR, and Supertonic |
+| `open-webui/` | Open WebUI image, saved config, and Open-Meteo weather filter |
+| `tinyasr/` | TinyASR speech-to-text server |
+| `supertonic/` | Supertonic 3 text-to-speech server |
+| `start-open-webui.sh` | standalone Open WebUI for a llama-server already running on the host |
+
+## Start
+
+```bash
+./setup.sh [modelname-or-hf-link]
+```
+
+`setup.sh` checks out `inference/arc` from `cherepanov/dotfiles` (override with `ARC_REPO` and `ARC_REF`), starts the selected model with `start-model.sh --non-interactive`, and runs `docker compose up -d --build`. The last selected model is reused on the next run. Output goes to `.state/setup.log` and `.state/model.log`.
+
+Open WebUI is at http://localhost:3000. Its settings come from `open-webui/config.py`. Users, chats, and memories stay in the `open-webui` Docker volume and are not part of this repository.
+
+The model runs on the host through the llama.cpp build in `~/llm-intel`. Stop it with `kill "$(cat .state/model.pid)"`.
+
+## Behavior
+
+- Open WebUI uses the llama.cpp provider with no auth. Tool Search and DuckDuckGo web search are on, and function calling defaults to Legacy so Open WebUI runs web search itself.
+- Weather questions use Open-Meteo. lingua detects the message language, and the city comes from the message or from a saved memory such as `I live in Sochi, Russia`.
+- Supertonic detects each reply's language with lingua and speaks it in that language. Unsupported languages use its fallback mode.
+
+## Standalone Open WebUI
+
+```bash
+~/dotfiles/inference/arc/start-model.sh qwen2.5-coder-7b-instruct-q4_k_m
+./start-open-webui.sh [--port PORT] [--model-port PORT]
+```
+
+This starts Open WebUI and TinyASR against the host llama-server. It uses the same ports as Compose, so run `docker compose down` first.

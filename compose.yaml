@@ -1,0 +1,47 @@
+name: arc
+
+services:
+  tinyasr:
+    build:
+      context: ./tinyasr
+      network: host
+    image: tinyasr
+    init: true
+    restart: unless-stopped
+    command: [--serve]
+    environment:
+      TINYASR_BIND: 0.0.0.0:8090
+      TINYASR_LANG: ${TINYASR_LANG:-ru}
+
+  supertonic:
+    build:
+      context: ./supertonic
+      network: host
+    image: supertonic-tts
+    init: true
+    restart: unless-stopped
+
+  open-webui:
+    build:
+      context: ./open-webui
+      network: host
+    image: arc-open-webui
+    restart: unless-stopped
+    depends_on: [tinyasr, supertonic]
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    command: [bash, /opt/arc/entrypoint.sh]
+    ports:
+      - ${OPEN_WEBUI_PORT:-3000}:8080
+    environment:
+      ARC_PROVIDER_URL: http://host.docker.internal:8080/v1
+      ARC_STT_URL: http://tinyasr:8090/v1
+      ARC_TTS_URL: http://supertonic:7788/v1
+      AIOHTTP_CLIENT_TIMEOUT_MODEL_LIST: "30"
+      WEBUI_SECRET_KEY_FILE: /app/backend/data/.webui_secret_key
+    volumes:
+      - open-webui:/app/backend/data
+
+volumes:
+  open-webui:
+    name: open-webui

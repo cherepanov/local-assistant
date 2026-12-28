@@ -1,0 +1,6 @@
+*
+!Dockerfile
+!entrypoint.sh
+!Cargo.toml
+!src
+!src/**
