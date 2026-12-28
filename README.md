@@ -5,7 +5,8 @@ Local Open WebUI assistant: llama.cpp on an Intel Arc GPU, TinyASR speech-to-tex
 | Path | Role |
 |------|------|
 | `setup.sh` | silently checks out the Arc launcher, starts the model, and brings up Compose |
-| `compose.yaml` | Open WebUI, TinyASR, and Supertonic |
+| `compose.yaml` | Open WebUI, TinyASR, Supertonic, and Caddy |
+| `caddy/` | Caddyfile that serves Open WebUI over local HTTPS |
 | `open-webui/` | Open WebUI image, saved config, and Open-Meteo weather filter |
 | `tinyasr/` | TinyASR speech-to-text server |
 | `supertonic/` | Supertonic 3 text-to-speech server |
@@ -27,7 +28,9 @@ LLAMA_API_KEY_FILE=$HOME/llm/api-key \
 ./setup.sh qwen4
 ```
 
-Open WebUI is at http://localhost:3000. Its settings come from `open-webui/config.py`. Users, chats, and memories stay in the `open-webui` Docker volume and are not part of this repository.
+Open WebUI is at https://localhost and, on the LAN, at `https://<lan-ip>`. Caddy uses its internal CA, so the browser warns until that CA is trusted. The CA certificate is in the `caddy-data` volume at `/data/caddy/pki/authorities/local/root.crt`. Port 3000 stays on HTTP. If `ufw` is enabled, allow TCP 443 from the LAN.
+
+Its settings come from `open-webui/config.py`. Users, chats, and memories stay in the `open-webui` Docker volume and are not part of this repository.
 
 The model runs on the host through the llama.cpp build in `~/llm-intel`. Stop it with `kill "$(cat .state/model.pid)"`.
 

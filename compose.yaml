@@ -43,6 +43,23 @@ services:
     volumes:
       - open-webui:/app/backend/data
 
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      open-webui:
+        condition: service_healthy
+    ports:
+      - ${OPEN_WEBUI_HTTPS_PORT:-443}:443
+    environment:
+      OPEN_WEBUI_HTTPS_HOSTS: ${OPEN_WEBUI_HTTPS_HOSTS:-localhost}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
 volumes:
   open-webui:
     name: open-webui
+  caddy-data:
+  caddy-config:

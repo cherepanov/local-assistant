@@ -85,4 +85,6 @@ fi
 echo "$MODEL" >"$STATE/model"
 
 # --- Open WebUI, speech-to-text, text-to-speech ---
+lan_ip="$(ip -4 route get 1.1.1.1 | awk '{ for (i = 1; i < NF; i++) if ($i == "src") { print $(i + 1); exit } }')"
+export OPEN_WEBUI_HTTPS_HOSTS="localhost, 127.0.0.1, $(hostname -s)${lan_ip:+, $lan_ip}"
 docker compose up -d --build --remove-orphans --wait --wait-timeout 300

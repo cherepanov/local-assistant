@@ -1,0 +1,11 @@
+{
+	# The local CA stays in the caddy-data volume. Browsers warn until that CA is trusted.
+	skip_install_trust
+	# HTTP stays on port 3000. This site is HTTPS only.
+	auto_https disable_redirects
+}
+
+https://{$OPEN_WEBUI_HTTPS_HOSTS} {
+	tls internal
+	reverse_proxy open-webui:8080
+}
