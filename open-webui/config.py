@@ -1,15 +1,18 @@
 # Usage: config.py PROVIDER_URL STT_URL WEATHER_FILTER [TTS_URL]
+# ARC_API_KEY, when set, is sent to the model server.
 # Writes the local stack's settings into Open WebUI's saved config.
 import json
+import os
 import sqlite3
 import sys
 import time
 
 url = sys.argv[1]
+api_key = os.environ.get("ARC_API_KEY", "")
 wanted = {
     "openai.enable": True,
     "openai.api_base_urls": [url],
-    "openai.api_keys": [""],
+    "openai.api_keys": [api_key],
     "openai.api_configs": {
         "0": {
             "enable": True,
@@ -17,7 +20,7 @@ wanted = {
             "prefix_id": "",
             "model_ids": [],
             "connection_type": "local",
-            "auth_type": "none",
+            "auth_type": "bearer" if api_key else "none",
             "provider": "llama.cpp",
             "api_type": "chat_completions",
         }

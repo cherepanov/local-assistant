@@ -35,6 +35,7 @@ services:
       - ${OPEN_WEBUI_PORT:-3000}:8080
     environment:
       ARC_PROVIDER_URL: http://host.docker.internal:8080/v1
+      ARC_API_KEY: ${LLAMA_API_KEY:-}
       ARC_STT_URL: http://tinyasr:8090/v1
       ARC_TTS_URL: http://supertonic:7788/v1
       AIOHTTP_CLIENT_TIMEOUT_MODEL_LIST: "30"

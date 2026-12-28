@@ -62,6 +62,11 @@ need_cmd curl
 docker info >/dev/null 2>&1 || die "Docker is not available."
 
 PROVIDER_URL="http://host.docker.internal:${MODEL_PORT}/v1"
+API_KEY=""
+if [[ -n "${LLAMA_API_KEY_FILE:-}" ]]; then
+    [[ -r "$LLAMA_API_KEY_FILE" ]] || die "Cannot read LLAMA_API_KEY_FILE: $LLAMA_API_KEY_FILE"
+    API_KEY="$(tr -d '\n' <"$LLAMA_API_KEY_FILE")"
+fi
 TINYASR_DIR="${TINYASR_DIR:-$SCRIPT_DIR/tinyasr}"
 TINYASR_PORT="${TINYASR_PORT:-8090}"
 STT_URL="http://host.docker.internal:${TINYASR_PORT}/v1"
@@ -138,7 +143,7 @@ ensure_lingua() {
 # Open-Meteo weather filter into the database on every start.
 apply_provider() {
     docker cp "$SCRIPT_DIR/open-webui/weather.py" "$NAME:/tmp/open-webui-weather.py"
-    docker exec -i "$NAME" python3 - "$PROVIDER_URL" "$STT_URL" /tmp/open-webui-weather.py < "$SCRIPT_DIR/open-webui/config.py"
+    docker exec -i -e "ARC_API_KEY=$API_KEY" "$NAME" python3 - "$PROVIDER_URL" "$STT_URL" /tmp/open-webui-weather.py < "$SCRIPT_DIR/open-webui/config.py"
 }
 
 ensure_tinyasr() {
@@ -171,15 +176,19 @@ PY
 }
 
 probe_provider() {
-    docker exec -i "$NAME" python3 - "$PROVIDER_URL" <<'PY'
+    docker exec -i -e "ARC_API_KEY=$API_KEY" "$NAME" python3 - "$PROVIDER_URL" <<'PY'
 import json
+import os
 import sys
 import urllib.error
 import urllib.request
 
 url = sys.argv[1].rstrip("/") + "/models"
+headers = {}
+if os.environ.get("ARC_API_KEY"):
+    headers["Authorization"] = "Bearer " + os.environ["ARC_API_KEY"]
 try:
-    with urllib.request.urlopen(url, timeout=5) as response:
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=5) as response:
         payload = json.load(response)
 except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
     print(f"unreachable: {exc}")

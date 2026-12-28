@@ -19,13 +19,21 @@ Local Open WebUI assistant: llama.cpp on an Intel Arc GPU, TinyASR speech-to-tex
 
 `setup.sh` checks out `inference/arc` from `cherepanov/dotfiles` (override with `ARC_REPO` and `ARC_REF`), starts the selected model with `start-model.sh --non-interactive`, and runs `docker compose up -d --build`. The last selected model is reused on the next run. Output goes to `.state/setup.log` and `.state/model.log`.
 
+`MODEL_START` replaces that launcher with another executable `start-model.sh`. `LLAMA_API_KEY_FILE` is the API key sent to llama-server. On the N100 host, after `inference/n100/setup.sh`:
+
+```bash
+MODEL_START=$HOME/dotfiles/inference/n100/start-model.sh \
+LLAMA_API_KEY_FILE=$HOME/llm/api-key \
+./setup.sh qwen4
+```
+
 Open WebUI is at http://localhost:3000. Its settings come from `open-webui/config.py`. Users, chats, and memories stay in the `open-webui` Docker volume and are not part of this repository.
 
 The model runs on the host through the llama.cpp build in `~/llm-intel`. Stop it with `kill "$(cat .state/model.pid)"`.
 
 ## Behavior
 
-- Open WebUI uses the llama.cpp provider with no auth. Tool Search and DuckDuckGo web search are on, and function calling defaults to Legacy so Open WebUI runs web search itself.
+- Open WebUI uses the llama.cpp provider. It sends `LLAMA_API_KEY_FILE` when that is set, and otherwise uses no auth. Tool Search and DuckDuckGo web search are on, and function calling defaults to Legacy so Open WebUI runs web search itself.
 - Weather questions use Open-Meteo. lingua detects the message language, and the city comes from the message or from a saved memory such as `I live in Sochi, Russia`.
 - Supertonic detects each reply's language with lingua and speaks it in that language. Unsupported languages use its fallback mode.
 
