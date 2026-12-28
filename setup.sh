@@ -85,6 +85,10 @@ fi
 echo "$MODEL" >"$STATE/model"
 
 # --- Open WebUI, speech-to-text, text-to-speech ---
-lan_ip="$(ip -4 route get 1.1.1.1 | awk '{ for (i = 1; i < NF; i++) if ($i == "src") { print $(i + 1); exit } }')"
-export OPEN_WEBUI_HTTPS_HOSTS="localhost, 127.0.0.1, $(hostname -s)${lan_ip:+, $lan_ip}"
+# Include every address on this host. The default route may be a VPN, not the LAN.
+hosts="localhost, 127.0.0.1, $(hostname -s)"
+while read -r addr; do
+    hosts+=", $addr"
+done < <(ip -4 -o addr show scope global | awk '$2 !~ /^(docker|br-|veth|cni|flannel|virbr)/ { sub(/\/.*/, "", $4); print $4 }')
+export OPEN_WEBUI_HTTPS_HOSTS="$hosts"
 docker compose up -d --build --remove-orphans --wait --wait-timeout 300
