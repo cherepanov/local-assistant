@@ -53,6 +53,7 @@ services:
       - ${OPEN_WEBUI_HTTPS_PORT:-443}:443
     environment:
       OPEN_WEBUI_HTTPS_HOSTS: ${OPEN_WEBUI_HTTPS_HOSTS:-localhost}
+      OPEN_WEBUI_DEFAULT_SNI: ${OPEN_WEBUI_DEFAULT_SNI:-localhost}
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data

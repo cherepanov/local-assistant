@@ -3,6 +3,8 @@
 	skip_install_trust
 	# HTTP stays on port 3000. This site is HTTPS only.
 	auto_https disable_redirects
+	# Browsers send no server name when the URL host is an IP address.
+	default_sni {$OPEN_WEBUI_DEFAULT_SNI}
 }
 
 https://{$OPEN_WEBUI_HTTPS_HOSTS} {

@@ -87,8 +87,14 @@ echo "$MODEL" >"$STATE/model"
 # --- Open WebUI, speech-to-text, text-to-speech ---
 # Include every address on this host. The default route may be a VPN, not the LAN.
 hosts="localhost, 127.0.0.1, $(hostname -s)"
+default_sni=""
 while read -r addr; do
     hosts+=", $addr"
+    # Prefer the LAN address. A VPN address is usually not how browsers open the UI.
+    if [[ -z "$default_sni" || "$addr" == 192.168.* ]]; then
+        default_sni="$addr"
+    fi
 done < <(ip -4 -o addr show scope global | awk '$2 !~ /^(docker|br-|veth|cni|flannel|virbr)/ { sub(/\/.*/, "", $4); print $4 }')
 export OPEN_WEBUI_HTTPS_HOSTS="$hosts"
+export OPEN_WEBUI_DEFAULT_SNI="${default_sni:-localhost}"
 docker compose up -d --build --remove-orphans --wait --wait-timeout 300
