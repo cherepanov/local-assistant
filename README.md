@@ -7,7 +7,7 @@ Local Open WebUI assistant: llama.cpp on an Intel Arc GPU, TinyASR speech-to-tex
 | `setup.sh` | silently checks out the Arc launcher, starts the model, and brings up Compose |
 | `compose.yaml` | Open WebUI, TinyASR, Supertonic, and Caddy |
 | `caddy/` | Caddyfile that serves Open WebUI over local HTTPS |
-| `open-webui/` | Open WebUI image, saved config, and Open-Meteo weather filter |
+| `open-webui/` | Open WebUI image, saved config, guest seed, and Open-Meteo weather filter |
 | `tinyasr/` | TinyASR speech-to-text server |
 | `supertonic/` | Supertonic 3 text-to-speech server |
 | `start-open-webui.sh` | standalone Open WebUI for a llama-server already running on the host |
@@ -30,7 +30,7 @@ LLAMA_API_KEY_FILE=$HOME/llm/api-key \
 
 Open WebUI is at https://localhost and, on the LAN, at `https://<lan-ip>`. Caddy uses its internal CA, so the browser warns until that CA is trusted. The CA certificate is in the `caddy-data` volume at `/data/caddy/pki/authorities/local/root.crt`. Port 3000 stays on HTTP. If `ufw` is enabled, allow TCP 443 from the LAN.
 
-Its settings come from `open-webui/config.py`. Users, chats, and memories stay in the `open-webui` Docker volume and are not part of this repository.
+Its settings come from `open-webui/config.py`. The guest account is seeded once from `open-webui/guest.toml` after the first admin signup. Until that admin exists, the container logs a warning and keeps waiting. Later edits to the TOML are ignored while that guest remains. Other users, chats, and memories stay in the `open-webui` Docker volume.
 
 The model runs on the host through the llama.cpp build in `~/llm-intel`. Stop it with `kill "$(cat .state/model.pid)"`.
 
@@ -38,6 +38,7 @@ The model runs on the host through the llama.cpp build in `~/llm-intel`. Stop it
 
 - Open WebUI uses the llama.cpp provider. It sends `LLAMA_API_KEY_FILE` when that is set, and otherwise uses no auth. Tool Search and DuckDuckGo web search are on, and function calling defaults to Legacy so Open WebUI runs web search itself.
 - Weather questions use Open-Meteo. lingua detects the message language, and the city comes from the message or from a saved memory such as `I live in Sochi, Russia`.
+- The seeded guest logs in with the email and password in `open-webui/guest.toml`. That file also holds the guest profile, interface defaults, and memories.
 - Supertonic detects each reply's language with lingua and speaks it in that language. Unsupported languages use its fallback mode.
 
 ## Standalone Open WebUI

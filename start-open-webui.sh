@@ -219,6 +219,11 @@ if [[ "$config_state" == "changed" ]]; then
     wait_http "http://127.0.0.1:${UI_PORT}/" 90 || die "Open WebUI did not become ready after applying the saved config."
 fi
 
+# Seed the guest once an admin exists. The waiter logs until that signup happens.
+docker cp "$SCRIPT_DIR/open-webui/guest.toml" "$NAME:/tmp/open-webui-guest.toml"
+docker cp "$SCRIPT_DIR/open-webui/seed_guest.py" "$NAME:/tmp/open-webui-seed-guest.py"
+docker exec -d "$NAME" python3 /tmp/open-webui-seed-guest.py /tmp/open-webui-guest.toml
+
 echo "Open WebUI: http://127.0.0.1:${UI_PORT}"
 echo "Provider: ${PROVIDER_URL} (llama.cpp, auth none)"
 if models="$(probe_provider)"; then
