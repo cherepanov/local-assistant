@@ -1,0 +1,92 @@
+# Guest account seeded once after the first Open WebUI admin exists.
+# Edit this file before the first seed. Later edits are ignored while that guest remains.
+# role must stay "user". The first signup on an empty database is always the admin.
+
+# Saved memories for this guest. Weather uses a line such as the one below
+# when the question has no city.
+memories = [
+    "I live in Sochi, Russia",
+]
+
+[account]
+name = "guest"                 # display name
+email = "test@test.test"       # login email; must be unique
+password = "guest"             # login password; bcrypt limit is 72 bytes
+role = "user"                  # options: user
+
+[profile]
+username = ""                  # optional handle, up to 50 characters; empty leaves it unset
+bio = ""                       # optional short bio
+gender = ""                    # optional free text
+date_of_birth = ""             # optional YYYY-MM-DD
+timezone = ""                  # optional IANA name, for example Europe/Moscow
+
+# Interface defaults. true/false unless a comment lists other options.
+[settings.ui]
+autoTags = true
+autoFollowUps = true
+highContrastMode = false
+detectArtifacts = true
+responseAutoCopy = false
+showUsername = false
+showUpdateToast = true
+showChangelog = true
+showEmojiInCall = false
+voiceInterruption = false
+displayMultiModelResponsesInTabs = false
+chatFadeStreamingText = true
+richTextInput = true
+showFormattingToolbar = false
+showInputSelections = false
+insertPromptAsRichText = false
+promptAutocomplete = false
+insertSuggestionPrompt = false
+keepFollowUpPrompts = false
+insertFollowUpPrompt = false
+regenerateMenu = true
+enableMessageQueue = true
+largeTextAsFile = false
+copyFormatted = false
+collapseCodeBlocks = false
+renderMarkdownInUserMessages = true
+renderMarkdownInAssistantMessages = true
+expandDetails = false
+collapseIntermediateSteps = false
+chatHoverPreview = true
+renderMarkdownInPreviews = true
+chatBubble = true
+widescreenMode = false
+splitLargeChunks = false
+scrollOnBranchChange = true
+scrollOnResponseGeneration = true
+temporaryChatByDefault = false
+userLocation = false
+showChatTitleInTab = true
+iframeSandboxAllowScripts = true
+iframeSandboxAllowSameOrigin = false
+iframeSandboxAllowForms = true
+iframeSandboxAllowDownloads = true
+stylizedPdfExport = true
+hapticFeedback = false
+ctrlEnterToSend = false
+showFloatingActionButtons = true
+imageCompression = false
+imageCompressionInChannels = true
+
+landingPageMode = ""           # options: "" default home, "chat" open a chat
+chatDirection = "auto"         # options: "LTR", "RTL", "auto"
+machineFileDisplay = "sidebar" # options: "sidebar", "inline"
+defaultUploadContext = "focused" # options: "full", "focused"
+# webSearch left unset; set to "always" to search on every reply
+models = []                    # default model ids; empty uses the UI default
+backgroundImageUrl = ""        # optional image URL
+fontFamily = ""                # optional CSS font family
+textScale = 1.0                # UI text scale; 1.0 is the default size
+floatingActionButtons = []     # optional buttons: {id, label, input, prompt}
+
+[settings.ui.title]
+auto = true                    # generate chat titles automatically
+
+[settings.ui.imageCompressionSize]
+width = ""                     # optional max width in pixels; empty keeps the original
+height = ""                    # optional max height in pixels; empty keeps the original
