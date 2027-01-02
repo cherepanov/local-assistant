@@ -39,6 +39,7 @@ services:
       ARC_STT_URL: http://tinyasr:8090/v1
       ARC_TTS_URL: http://supertonic:7788/v1
       AIOHTTP_CLIENT_TIMEOUT_MODEL_LIST: "30"
+      BYPASS_MODEL_ACCESS_CONTROL: "true"
       WEBUI_SECRET_KEY_FILE: /app/backend/data/.webui_secret_key
     volumes:
       - open-webui:/app/backend/data

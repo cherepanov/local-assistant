@@ -36,7 +36,7 @@ The model runs on the host through the llama.cpp build in `~/llm-intel`. Stop it
 
 ## Behavior
 
-- Open WebUI uses the llama.cpp provider. It sends `LLAMA_API_KEY_FILE` when that is set, and otherwise uses no auth. Tool Search and DuckDuckGo web search are on, and function calling defaults to Legacy so Open WebUI runs web search itself.
+- Open WebUI uses the llama.cpp provider. It sends `LLAMA_API_KEY_FILE` when that is set, and otherwise uses no auth. Tool Search and DuckDuckGo web search are on, and function calling defaults to Legacy so Open WebUI runs web search itself. `BYPASS_MODEL_ACCESS_CONTROL` is on, so signed-in users can see and use the connection models.
 - Weather questions use Open-Meteo. lingua detects the message language, and the city comes from the message or from a saved memory such as `I live in Sochi, Russia`.
 - The seeded guest logs in with the email and password in `open-webui/guest.toml`. That file also holds the guest profile, interface defaults, and memories.
 - Supertonic detects each reply's language with lingua and speaks it in that language. Unsupported languages use its fallback mode.

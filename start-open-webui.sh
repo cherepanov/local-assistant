@@ -123,6 +123,7 @@ create_container() {
         -e OPENAI_API_KEYS= \
         -e "OPENAI_API_CONFIGS={\"0\":{\"enable\":true,\"auth_type\":\"none\",\"provider\":\"llama.cpp\",\"connection_type\":\"local\",\"api_type\":\"chat_completions\"}}" \
         -e AIOHTTP_CLIENT_TIMEOUT_MODEL_LIST=30 \
+        -e BYPASS_MODEL_ACCESS_CONTROL=true \
         -e ENABLE_TOOL_SEARCH=True \
         -e ENABLE_WEB_SEARCH=True \
         -e WEB_SEARCH_ENGINE=duckduckgo \
